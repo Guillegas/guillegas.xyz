@@ -1,47 +1,27 @@
-<div align="center">
+# guillegas.xyz
 
-# guillegas.dev
+Personal site of Guillermo Andújar, software & AI engineer. Live at **[guillegas.xyz](https://guillegas.xyz)**.
 
-**Personal developer portfolio**
+A daruma made of characters stands in the middle of the page. Slide the ring around it and it turns into each section: projects, experience, about me, contact and hobbies.
 
-[![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://guillegas-dev.vercel.app/)
+## How it works
 
-**[→ Live site](https://guillegas-dev.vercel.app/)**
+- **No framework.** Plain JavaScript modules, CSS and [Vite](https://vite.dev).
+- **`src/object.js`, `src/shaders.js`**: a WebGL2 renderer. It ray-marches a 3D object with one sample per character cell and prints the result with a glyph atlas. Browsers without WebGL2 get plain pictures.
+- **`src/title.js`**: the handle, sampled once into cells and redrawn with characters that keep changing.
+- **`src/main.js`**: the ring, the intro, the menu, routing and the frame loop. Movement is critically damped, so nothing overshoots.
+- **`src/i18n.js`**: every text in English, Spanish and German.
+- Reduced motion, keyboard and touch are supported.
 
-</div>
-
----
-
-## Overview
-
-Personal portfolio showcasing my projects, tech stack, and professional background. Built with React + Vite for fast loading and deployed on Vercel.
-
----
-
-## Stack
-
-- **Framework:** React 18
-- **Bundler:** Vite
-- **Styling:** Tailwind CSS
-- **Deployment:** Vercel
-
----
-
-## Run locally
+## Run it
 
 ```bash
-git clone https://github.com/Guillegas/guillegas.dev.git
-cd guillegas.dev
 npm install
 npm run dev
 ```
 
----
+`npm run build` writes the site to `dist`, and `npm run lint` checks the code. Add `?intro` to the address to replay the intro.
 
-## Author
+## Contact
 
-**Guillermo Andújar Martínez**
-[guillegas-dev.vercel.app](https://guillegas-dev.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/guillermo-andújar-martínez/)
+[LinkedIn](https://www.linkedin.com/in/guillermo-and%C3%BAjar-mart%C3%ADnez/) · [GitHub](https://github.com/Guillegas)

@@ -1,14 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" href="public/Captura_de_pantalla_2025-12-08_a_las_18.42.28-removebg-preview.png" />
-  <link rel="stylesheet" type='text/css' href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
-  <title>guillegas.dev</title>
-</head>
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Guillermo Andújar, software & AI engineer</title>
+    <meta
+      name="description"
+      content="Software engineer building AI-driven products, from the first commit to the people who use them. Projects, experience and contact."
+    />
+    <link rel="canonical" href="https://guillegas.xyz/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://guillegas.xyz/" />
+    <meta property="og:title" content="Guillermo Andújar, software & AI engineer" />
+    <meta
+      property="og:description"
+      content="Software engineer building AI-driven products, from the first commit to the people who use them."
+    />
+    <meta property="og:image" content="https://guillegas.xyz/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      document.documentElement.classList.add('boot');
+    </script>
+  </head>
+  <body>
+    <canvas id="rg" aria-hidden="true"></canvas>
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <canvas id="brush" aria-hidden="true"></canvas>
+    <a id="name" href="#">Guillermo Andújar</a>
+    <main id="home">
+      <noscript>
+        <div style="padding: 12vh 8vw">
+          <p>guillegas</p>
+          <h2>Guillermo Andújar</h2>
+          <p>
+            Software & AI engineer in Seville, Spain. I build Clapframe, an AI video SaaS, and Tattoo Inkprep, an iOS
+            app.
+          </p>
+          <p>
+            <a href="https://www.linkedin.com/in/guillermo-and%C3%BAjar-mart%C3%ADnez/">LinkedIn</a>
+            <a href="https://github.com/Guillegas">GitHub</a>
+            <a href="https://inkprep.app">Tattoo Inkprep</a>
+          </p>
+        </div>
+      </noscript>
+    </main>
+    <button id="open" class="b" type="button" aria-haspopup="dialog" data-ic="bars"><b></b></button>
+    <dialog id="menu"></dialog>
+    <div id="flags" role="group" aria-label="Language"></div>
+    <div id="page" role="region" tabindex="-1"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
