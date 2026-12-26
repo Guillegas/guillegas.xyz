@@ -1,88 +1,79 @@
 /* the five sections, as HTML */
-import { still, $, $$ } from './util.js';
-import { TEXT, UI, LIVES } from './i18n.js';
+import { $, $$, still, isPhone } from './util.js';
+import { TEXT, UI } from './i18n.js';
 import { LINKS, PROJECTS } from './content.js';
-import inkprep from './assets/inkprep.webp';
-import seminars from './assets/seminars.webp';
-import wialth from './assets/wialth.webp';
-import osaka from './assets/photos/img-1470.webp';
-import ice from './assets/photos/img-5947.webp';
-import london from './assets/photos/img-3513.webp';
-import world from './assets/photos/img-1873.webp';
-import quad from './assets/photos/img-6768.webp';
-import elephant from './assets/photos/img-9193.webp';
-const PHOTOS = [osaka, ice, london, world, quad, elephant];
+import { DETAILS } from './details.js';
+import studio from './assets/studio.webp';
 const outside = href => (/^http/.test(href) ? 'target="_blank" rel="noopener"' : '');
 // a word, and a button: both light up between brackets
 export const word = (t, href, x = '') =>
   href
     ? `<a class="t" href="${href}" ${outside(href)} ${x}>${t}</a>`
     : `<button class="t" type="button" ${x}>${t}</button>`;
-const button = (t, href) => `<a class="b" href="${href}" ${outside(href)}><b>${t}</b></a>`;
 const picture = (src, alt) => `<div class="pic"><img src="${src}" alt="${alt}" loading="lazy"></div>`;
+const links = (t, p) =>
+  p.links.map(([n, href]) => word(n, href, `aria-label="${n}, ${p.name}"`)).join('') +
+  (p.hidden ? `<span>${t.priv}</span>` : '');
 const VIEW = {
-  projects(t, o) {
-    const T = i => {
-        const p = PROJECTS[i],
-          [r, q, n] = o.p[i];
-        return `<h2>${p.name}</h2><p class=r>${r}<br>${p.tech}</p><p>${q}</p>${p.link ? button(n, p.link) : `<p class=r>${n}</p>`}`;
-      },
-      c = o.p[0];
-    return `<section class=w id=clapframe><div class=txt><h2>Clapframe</h2><p>${c[1]}</p><p class=r>${c[0]}<br>${PROJECTS[0].tech}</p></div><p id=ask>${t.find} <span></span><i></i></p><div id=reel>${PHOTOS.map(p => `<figure><img src="${p}" alt=""></figure>`).join('')}</div><div id=qs>${t.q.map(q => word(q[0])).join('')}</div><p class=nb>${t.nb}</p></section><section class=w id=inkprep><div class=txt>${T(1)}</div>${picture(inkprep, o.shot('Tattoo Inkprep'))}</section><section class=w id=seminars><div class=txt>${T(2)}</div>${picture(seminars, o.shot('Fede Gas Seminars'))}</section><section class="w two"><div><div class=fig><div class=chat role=img aria-label="${t.cb}"><q>${t.chat[0]}</q><span>${t.chat[1]}</span></div></div><div class=txt>${T(3)}</div></div><div><div class=fig><img src="${wialth}" alt="Wialth"></div><div class=txt>${T(4)}</div></div></section>`;
-  },
+  projects: (t, o) =>
+    `<section class=idx><ol>${PROJECTS.map((p, i) => {
+      const [kind, text] = o.p[i],
+        href = '#projects/' + p.slug;
+      return `<li><h3><a href="${href}">${p.name}</a></h3><div class=what><p class=kind>${kind}</p><p class=more>${text}</p></div><p class=go>${word(t.more, href, `aria-label="${t.more}, ${p.name}"`)}${links(t, p)}</p></li>`;
+    }).join('')}</ol></section>`,
+  // j = [dates, role, place, what I did]. The first four are jobs, the rest studies
   experience: (t, o) =>
-    `<section class=w><ul class=jobs>${o.j.map(j => `<li><time>${j[0]}</time><div><b>${j[1]}</b><br><span>${j[2]}</span>${j[3] ? `<p>${j[3]}</p>` : ''}</div></li>`).join('')}</ul></section>`,
-  about: (t, o, lang) =>
-    `<section class=w><div class=ab><div><p class=big>${o.a[0]} ${o.a[2]} ${LIVES[lang]}</p><dl><div><dt>${o.f[0][0]}</dt><dd>${o.f[0][1]}</dd></div></dl></div></div></section>`,
-  hobbies: (t, o) =>
-    `<section class=w><div class=gal>${PHOTOS.slice(0, 5)
-      .map((p, i) => `<figure>${picture(p, o.h[i])}<figcaption>${o.h[i]}</figcaption></figure>`)
-      .join('')}</div></section>`,
+    `<section class=exp>${[o.j.slice(0, 4), o.j.slice(4)]
+      .map(
+        (list, k) =>
+          `<h3>${t.jobs[k]}</h3><ul>${list
+            .map(([when, role, place, did]) => {
+              const p = PROJECTS.find(x => role.includes(x.name));
+              return `<li><time>${when}</time><div><b>${p ? word(role, '#projects/' + p.slug) : role}</b> <span>${place}</span>${did ? `<p>${did}</p>` : ''}</div></li>`;
+            })
+            .join('')}</ul>`,
+      )
+      .join('')}</section>`,
+  about: (t, o) =>
+    `<section class=ab><p class=big>${o.a[0]}</p><div class=studio>${picture(studio, o.studio)}<div>${o.a[1].map(x => `<p>${x}</p>`).join('')}</div></div></section>`,
+  hobbies: t => `<section class=hob><p class=big>${t.off}</p></section>`,
   contact: t =>
-    `<section class=w><div class=mail>${word(t.mail, LINKS.email)}${word('LinkedIn', LINKS.linkedin)}${word('GitHub', LINKS.github)}</div></section>`,
+    `<section class=con><p class=ask>${t.ask}</p><div class=mail>${word(t.mail, LINKS.email)}<p class=addr><span>${LINKS.email.slice(7)}</span><button id=copy class=b type=button><b aria-live=polite>${t.copy[0]}</b></button></p>${word('LinkedIn', LINKS.linkedin)}${word('GitHub', LINKS.github)}${word('CV', LINKS.cv, 'target="_blank"')}</div></section>`,
 };
 export const pageHTML = (key, lang) => VIEW[key](UI[lang], TEXT[lang], lang);
-/* Projects: a question types itself and the matching photo opens, like a search in Clapframe */
-let typing = 0,
-  asked = 0;
-function ask(k, lang) {
-  asked = k;
-  const my = ++typing,
-    q = UI[lang].q[k],
-    el = $('#ask span'),
-    hit = () => $$('#reel figure').forEach((f, i) => f.classList.toggle('hit', i === q[1]));
-  $$('#qs .t').forEach((b, i) => {
-    b.setAttribute('aria-pressed', i === k);
-    b.line?.(0);
-  });
-  if (still) {
-    el.textContent = q[0];
-    hit();
-    return;
-  }
-  $$('#reel figure').forEach(f => f.classList.remove('hit'));
-  let n = 0;
-  (function t() {
-    if (my !== typing || !el.isConnected) return;
-    el.textContent = q[0].slice(0, ++n);
-    if (n < q[0].length) setTimeout(t, 34);
-    else setTimeout(() => my === typing && hit(), 160);
-  })();
+// one project on its own page
+export function detailHTML(i, lang) {
+  const t = UI[lang],
+    p = PROJECTS[i],
+    n = PROJECTS[(i + 1) % PROJECTS.length];
+  return `<article class=det><p class=back>${word(TEXT[lang].s[0][0], '#projects')}</p><h2>${p.name}</h2><div class=say>${DETAILS[lang][i].map(x => `<p>${x}</p>`).join('')}</div><p class=tech>${t.tech} ${new Intl.ListFormat(lang).format(p.tech)}.</p><p class=go>${links(t, p)}</p><p class=next><span>${t.next}</span> ${word(n.name, '#projects/' + n.slug)}</p></article>`;
 }
-let seen = null;
-export function startDemo(lang) {
-  seen?.disconnect();
-  const reel = $('#reel');
-  if (!reel) return;
-  $$('#qs .t').forEach((b, i) => (b.onclick = () => ask(i, lang)));
-  seen = new IntersectionObserver(
-    ([e]) => {
-      if (e.isIntersecting) {
-        seen.disconnect();
-        ask(asked, lang);
-      }
-    },
-    { threshold: 0.25 },
-  );
-  seen.observe(reel);
+export const findProject = slug => PROJECTS.findIndex(p => p.slug === slug);
+export const projectName = i => PROJECTS[i].name;
+/* Projects: the row you are on lights up and the object takes its shape. Phones have no hover, so there it moves on by itself */
+let row = 0,
+  timer;
+export const chosen = () => row;
+export const choose = i => (row = i);
+export function startIndex(changed) {
+  clearInterval(timer);
+  const rows = $$('.idx li');
+  if (!rows.length) return;
+  const pick = i => {
+    row = i;
+    rows.forEach((r, k) => r.classList.toggle('on', k === i));
+    changed();
+  };
+  rows.forEach((r, i) => {
+    for (const n of ['pointerenter', 'focusin']) r.addEventListener(n, () => row !== i && pick(i));
+    r.addEventListener('click', e => {
+      if (!e.target.closest('a') && !String(getSelection())) location.hash = 'projects/' + PROJECTS[i].slug;
+    });
+  });
+  pick(row);
+  if (isPhone() && !still)
+    timer = setInterval(() => {
+      if (!rows[0].isConnected) clearInterval(timer);
+      else if (!document.hidden && !$('#menu').open) pick((row + 1) % rows.length);
+    }, 2800);
 }

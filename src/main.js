@@ -1,11 +1,11 @@
 import './style.css';
 import { $, $$, still, isPhone, pixelRatio, smoothstep as sm, damp } from './util.js';
-import { LANGS, TEXT, ROLE, MENU } from './i18n.js';
+import { UI, LANGS, TEXT, ROLE, MENU, BACK } from './i18n.js';
 import { flag } from './flags.js';
 import { setupTitle } from './title.js';
 import { ascii } from './object.js';
 import { makeBrush } from './brush.js';
-import { word, pageHTML, startDemo } from './pages.js';
+import { word, pageHTML, detailHTML, findProject, projectName, startIndex, chosen, choose } from './pages.js';
 import daruma from './assets/daruma.webp';
 import darumaSmall from './assets/daruma-small.webp';
 import portrait from './assets/portrait.webp';
@@ -21,10 +21,15 @@ let lang = (() => {
     v = v || (navigator.language || 'en').slice(0, 2);
     return TEXT[v] ? v : 'en';
   })(),
-  cur = '';
+  cur = '',
+  det = -1; // the project that is open inside Projects, -1 = the index
 const T_ = e => e.pointerType !== 'touch';
 // words and buttons light up with brackets
-const IC = { bars: '######\n######\n######', cross: '#   #\n # # \n  #  \n # # \n#   #' };
+const IC = {
+  back: '   #    \n  #     \n########\n  #     \n   #    ',
+  bars: '######\n######\n######',
+  cross: '#   #\n # # \n  #  \n # # \n#   #',
+};
 function dress(root) {
   $$('.b', root).forEach(b => {
     if (b.dataset.ic && !$('.ic', b))
@@ -139,8 +144,9 @@ function home() {
     };
     W_.push(w);
   }
-  $('#open b').textContent = MENU[lang][0];
+  $('#open b').textContent = $('#ends b').textContent = MENU[lang][0];
   $('#open').setAttribute('aria-label', MENU[lang][0]);
+  $('#back').setAttribute('aria-label', BACK[lang]);
   wake();
 }
 // front daruma pressed: for now it tips over and stands up again. The future game starts here
@@ -531,17 +537,36 @@ function fill(keep) {
   const o = TEXT[lang],
     pg = $('#page'),
     name = o.s[KEYS.indexOf(cur)][0];
-  pg.innerHTML = `<div class="top ${cur}"><h2 class=hd>${name}</h2></div>${pageHTML(cur, lang)}<div style="height:var(--g)"></div>`;
+  pg.innerHTML =
+    det >= 0
+      ? detailHTML(det, lang)
+      : `<div class="top ${cur}"><h2 class=hd>${name}</h2></div>${pageHTML(cur, lang)}<div style="height:var(--g)"></div>`;
   if (!keep) pg.scrollTop = 0;
-  pg.setAttribute('aria-label', name);
+  pg.setAttribute('aria-label', det >= 0 ? projectName(det) : name);
   dress(pg);
-  startDemo(lang);
+  startIndex(wake);
 }
 let tm;
+// phones: the arrow returns to the previous screen of the site, or one level up if you arrived straight here
+let depth = 0,
+  swap = false;
+const parent = () => (det >= 0 ? '#projects' : '#');
+$('#back').onclick = () => {
+  if (depth > 0) return history.back();
+  swap = true; // same step, another screen
+  location.replace(parent());
+};
+function track(first) {
+  if (history.state?.step === undefined) history.replaceState({ step: first ? 0 : swap ? depth : depth + 1 }, '');
+  depth = history.state.step;
+  swap = false;
+}
 function route(first) {
-  const k = location.hash.slice(1),
-    to = KEYS.includes(k) ? k : '';
-  if (to === cur && !first) return;
+  track(first);
+  const [k, slug] = location.hash.slice(1).split('/'),
+    to = KEYS.includes(k) ? k : '',
+    sub = to === 'projects' ? findProject(slug) : -1;
+  if (to === cur && sub === det && !first) return;
   {
     const p = $('#page');
     if (cur) st.oy -= p.scrollTop;
@@ -549,6 +574,8 @@ function route(first) {
   }
   if (to) turn(RING.indexOf(to));
   cur = to;
+  det = sub;
+  if (det >= 0) choose(det);
   root.classList.remove('down');
   clearTimeout(tm);
   const pg = $('#page');
@@ -556,8 +583,8 @@ function route(first) {
   root.classList.toggle('open', !!cur);
   $('#home').inert = !!cur;
   document.title = cur
-    ? TEXT[lang].s[KEYS.indexOf(cur)][0] + ', Guillermo Andújar'
-    : 'Guillermo Andújar, software & AI engineer';
+    ? (det >= 0 ? projectName(det) : TEXT[lang].s[KEYS.indexOf(cur)][0]) + ', Guillermo Andújar'
+    : 'Guillermo Andújar, software & AI developer';
   if (cur)
     tm = setTimeout(
       () => {
@@ -569,9 +596,26 @@ function route(first) {
     );
   wake();
 }
+// contact: copy the address. If the browser refuses, leave it selected so it can be copied by hand
+let ct;
+$('#page').addEventListener('click', async e => {
+  const b = e.target.closest('#copy');
+  if (!b) return;
+  const addr = b.previousElementSibling,
+    [copy, copied] = UI[lang].copy;
+  try {
+    await navigator.clipboard.writeText(addr.textContent);
+  } catch {
+    getSelection().selectAllChildren(addr);
+    return;
+  }
+  $('b', b).textContent = copied;
+  clearTimeout(ct);
+  ct = setTimeout(() => ($('b', b).textContent = copy), 1800);
+});
 addEventListener('hashchange', () => route());
 addEventListener('keydown', e => {
-  if (e.key === 'Escape' && cur && !M.open) location.hash = '';
+  if (e.key === 'Escape' && cur && !M.open) location.hash = det >= 0 ? 'projects' : '';
 });
 /* the object */
 await Promise.allSettled(
@@ -608,7 +652,8 @@ const st = {
 };
 let tx = 0,
   ty = 0;
-const want = () => SH[cur || RING[slot()]];
+// inside Projects, shapes 6 to 10 are the five projects
+const want = () => (cur === 'projects' ? 6 + chosen() : SH[cur || RING[slot()]]);
 const real = () => cur === 'about';
 function goal() {
   const W = innerWidth,
@@ -621,8 +666,10 @@ function goal() {
       : { x: W * 0.74, y: H * 0.4 - sc, s: Math.min(W * 0.19, H * 0.31) };
   if (cur)
     return m
-      ? { x: W * 0.62, y: H * 0.27 - sc, s: Math.min(W * 0.4, H * 0.21) }
-      : { x: W * 0.75, y: H * 0.34 - sc, s: Math.min(W * 0.2, H * 0.3) };
+      ? { x: W * 0.5, y: H * 0.18 - sc, s: Math.min(W * 0.28, H * 0.12) }
+      : cur === 'experience' || (cur === 'projects' && det < 0) // the long lists
+        ? { x: W * 0.825, y: H * 0.48 - sc, s: Math.min(W * 0.165, H * 0.3) }
+        : { x: W * 0.765, y: H * 0.5 - sc, s: Math.min(W * 0.21, H * 0.4) };
   const big = want() === 3 ? 0.8 : want() === 0 ? 1.2 : 1;
   return m
     ? { x: W / 2, y: H * 0.495, s: Math.min(W * 0.44, H * 0.215) * big }
@@ -665,7 +712,7 @@ function frame(t) {
       st.b = wt;
       st.t = 0;
     }
-    if (st.t < 1) st.t = still ? 1 : Math.min(1, st.t + dt / 0.75);
+    if (st.t < 1) st.t = still ? 1 : Math.min(1, st.t + dt / (cur === 'projects' ? 0.5 : 0.75));
   }
   const mv = st.t < 1 ? Math.sin(st.t * 3.1416) : 0;
   st.fl = mv * 0.22;
@@ -739,7 +786,7 @@ function speak(l) {
 }
 
 home();
-dress({ querySelectorAll: q => (q === '.b' ? [$('#open')] : []) });
+dress({ querySelectorAll: q => (q === '.b' ? [$('#open'), $('#back')] : []) });
 pick();
 route(true);
 if (cur) R.rot = R.to;
@@ -750,7 +797,7 @@ root.classList.remove('boot');
   st.x = g.x;
   st.y = g.y;
   st.s = g.s;
-  st.b = cur === 'about' ? 0 : SH[cur];
+  st.b = cur === 'about' ? 0 : want();
   st.oy = g.y;
 }
 wake();

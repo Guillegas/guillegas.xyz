@@ -1,6 +1,6 @@
 # guillegas.xyz
 
-Personal site of Guillermo Andújar, software & AI engineer. Live at **[guillegas.xyz](https://guillegas.xyz)**.
+Personal site of Guillermo Andújar, software & AI developer. Live at **[guillegas.xyz](https://guillegas.xyz)**.
 
 A daruma made of characters stands in the middle of the page. Slide the ring around it and it turns into each section: projects, experience, about me, contact and hobbies.
 
