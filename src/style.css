@@ -774,12 +774,51 @@ html:not(.open) #name {
 .studio p + p {
   margin-top: 0.9em;
 }
-/* hobbies: one sentence beside the camera */
+/* hobbies: one sentence beside the camera, then each photo with its hobbies, like an article */
 .hob {
-  min-height: calc(100svh - var(--g) * 2 - 160px);
   padding: 0 var(--g);
+}
+.hob .lead {
+  min-height: calc(76svh - var(--g) - 100px);
   display: grid;
   align-content: center;
+  justify-items: start;
+}
+#down {
+  margin: 2.6svh 0 0 -12px;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+#down:hover {
+  color: var(--red);
+}
+#down span {
+  display: block;
+  font:
+    700 8.4px/7px 'JetBrains Mono',
+    monospace;
+  white-space: pre;
+  animation: down 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes down {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #down span {
+    animation: none;
+  }
 }
 .hob .big {
   width: 46vw;
@@ -787,6 +826,43 @@ html:not(.open) #name {
   line-height: 1.16;
   letter-spacing: -0.028em;
   font-weight: 500;
+  text-wrap: pretty;
+}
+.duo {
+  display: grid;
+  grid-template-columns: 38vw minmax(0, 1fr);
+  gap: 6vw;
+  align-items: center;
+}
+.duo.flip {
+  grid-template-columns: minmax(0, 1fr) 52vw;
+  margin: 14svh 0 6svh;
+}
+.duo .pic {
+  aspect-ratio: 4/5;
+  max-height: 88svh;
+  width: 100%;
+}
+.duo.flip .pic {
+  aspect-ratio: 3/2;
+  order: 1;
+}
+.duo dl {
+  display: grid;
+  gap: clamp(20px, 3.4svh, 38px);
+}
+.duo dt {
+  font-weight: 500;
+  font-size: clamp(22px, 2vw, 32px);
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+}
+.duo dd {
+  margin-top: 0.25em;
+  max-width: 28em;
+  font-size: clamp(17px, 1.25vw, 20px);
+  line-height: 1.4;
+  color: var(--soft);
   text-wrap: pretty;
 }
 .mail {
@@ -990,9 +1066,34 @@ html:not(.open) #name {
   .mail {
     font-size: 38px;
   }
-  .hob {
-    display: block;
+  .duo,
+  .duo.flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin: 32px 0 0;
+  }
+  .duo.flip {
+    margin: 52px 0 32px;
+  }
+  .duo .pic,
+  .duo.flip .pic {
+    order: 0;
+    width: auto;
+    max-height: none;
+    margin: 0 calc(var(--g) * -1);
+  }
+  .hob .lead {
     min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  /* a small detail beside the sentence, with room around it for the finger */
+  #down {
+    margin: 0 -12px -9px 0;
+  }
+  #down span {
+    font-size: 5.6px;
+    line-height: 4.7px;
   }
   .hob .big {
     width: auto;

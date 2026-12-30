@@ -4,6 +4,7 @@ import { TEXT, UI } from './i18n.js';
 import { LINKS, PROJECTS } from './content.js';
 import { DETAILS } from './details.js';
 import studio from './assets/studio.webp';
+import darumas from './assets/darumas.webp';
 const outside = href => (/^http/.test(href) ? 'target="_blank" rel="noopener"' : '');
 // a word, and a button: both light up between brackets
 export const word = (t, href, x = '') =>
@@ -14,6 +15,8 @@ const picture = (src, alt) => `<div class="pic"><img src="${src}" alt="${alt}" l
 const links = (t, p) =>
   p.links.map(([n, href]) => word(n, href, `aria-label="${n}, ${p.name}"`)).join('') +
   (p.hidden ? `<span>${t.priv}</span>` : '');
+// the arrow that invites you to scroll, drawn like the phone's back arrow
+const DOWN = '   #   \n   #   \n   #   \n#  #  #\n # # # \n  ###  \n   #   ';
 const VIEW = {
   projects: (t, o) =>
     `<section class=idx><ol>${PROJECTS.map((p, i) => {
@@ -36,7 +39,11 @@ const VIEW = {
       .join('')}</section>`,
   about: (t, o) =>
     `<section class=ab><p class=big>${o.a[0]}</p><div class=studio>${picture(studio, o.studio)}<div>${o.a[1].map(x => `<p>${x}</p>`).join('')}</div></div></section>`,
-  hobbies: t => `<section class=hob><p class=big>${t.off}</p></section>`,
+  // off = [headline, what the darumas photo shows, hobbies beside the studio photo, hobbies beside the darumas]
+  hobbies: (t, o) => {
+    const list = l => `<dl>${l.map(([n, x]) => `<div><dt>${n}</dt><dd>${x}</dd></div>`).join('')}</dl>`;
+    return `<section class=hob><div class=lead><p class=big>${t.off[0]}</p><button id=down type=button aria-label="${t.down}"><span aria-hidden=true>${DOWN}</span></button></div><div class=duo>${picture(studio, o.studio)}${list(t.off[2])}</div><div class="duo flip">${picture(darumas, t.off[1])}${list(t.off[3])}</div></section>`;
+  },
   contact: t =>
     `<section class=con><p class=ask>${t.ask}</p><div class=mail>${word(t.mail, LINKS.email)}<p class=addr><span>${LINKS.email.slice(7)}</span><button id=copy class=b type=button><b aria-live=polite>${t.copy[0]}</b></button></p>${word('LinkedIn', LINKS.linkedin)}${word('GitHub', LINKS.github)}${word('CV', LINKS.cv, 'target="_blank"')}</div></section>`,
 };

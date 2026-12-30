@@ -596,6 +596,13 @@ function route(first) {
     );
   wake();
 }
+// hobbies: the arrow takes you down to the first photo
+$('#page').addEventListener('click', e => {
+  if (!e.target.closest('#down')) return;
+  const pg = $('#page'),
+    y = $('.duo').getBoundingClientRect().top + pg.scrollTop - (isPhone() ? 0 : innerHeight * 0.06);
+  pg.scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' });
+});
 // contact: copy the address. If the browser refuses, leave it selected so it can be copied by hand
 let ct;
 $('#page').addEventListener('click', async e => {
