@@ -225,6 +225,41 @@ html:not(.open) #name {
   opacity: 1;
   transform: none;
 }
+/* the arrow that marks a link */
+.arr {
+  display: inline-block;
+  width: 0.56em;
+  height: 0.56em;
+  margin-left: 0.3em;
+  vertical-align: 0.04em;
+  background: var(--soft);
+  -webkit-mask: var(--arr) center / contain no-repeat;
+  mask: var(--arr) center / contain no-repeat;
+  --arr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M1.5 10.5 10 2M3.2 1.8h7v7'/%3E%3C/svg%3E");
+  transition:
+    transform 0.35s cubic-bezier(0.3, 0, 0.1, 1),
+    background 0.2s;
+}
+.arr.in,
+.arr.up {
+  --arr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M.5 6h10.3M6 1.2 10.8 6 6 10.8'/%3E%3C/svg%3E");
+}
+/* back to the list: before the word, pointing left */
+.arr.up {
+  float: left;
+  margin: 0.36em 0.4em 0 0;
+  scale: -1 1;
+}
+.lit .arr {
+  background: var(--red);
+}
+.lit .arr.out {
+  transform: translate(0.08em, -0.08em);
+}
+.lit .arr.in,
+.lit .arr.up {
+  transform: translateX(0.1em);
+}
 #name {
   position: fixed;
   left: var(--g);
@@ -1046,6 +1081,10 @@ html:not(.open) #name {
   }
   .det .say {
     margin-top: 16px;
+  }
+  .det .go {
+    gap: 0 16px;
+    font-size: 16px;
   }
   /* text fades out before it reaches the arrow and the menu lines, which have no box behind them */
   #page:has(.exp, .idx, .det) {

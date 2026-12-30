@@ -30,7 +30,7 @@ export const TEXT = {
         'Bakano',
         'I built Clapframe on my own, from first commit to beta customers. I also build AI automations for customer service, logistics and internal operations.',
       ],
-      ['May 2026 – now', 'Founder, Tattoo Inkprep', 'Side project', 'From idea to the App Store in about two months.'],
+      ['May 2026 – now', 'Founder, Tattoo Inkprep', 'Side project', 'Thousands of downloads, hundreds of thousands of organic video views and paying users in several countries. From idea to the App Store in about two months.'],
       [
         'Feb – May 2026',
         'Software Developer Intern',
@@ -77,7 +77,7 @@ export const TEXT = {
         'Bakano',
         'Construí Clapframe entera, del primer commit a los clientes beta. También hago automatizaciones con IA para atención al cliente, logística y operaciones internas.',
       ],
-      ['May 2026 – hoy', 'Fundador, Tattoo Inkprep', 'Proyecto propio', 'De la idea a la App Store en unos dos meses.'],
+      ['May 2026 – hoy', 'Fundador, Tattoo Inkprep', 'Proyecto propio', 'Miles de descargas, cientos de miles de visitas en vídeos orgánicos y usuarios que pagan en varios países. De la idea a la App Store en unos dos meses.'],
       [
         'Feb – may 2026',
         'Desarrollador de software en prácticas',
@@ -133,7 +133,7 @@ export const TEXT = {
         'Mai 2026 – heute',
         'Gründer, Tattoo Inkprep',
         'Eigenes Projekt',
-        'Von der Idee bis in den App Store in rund zwei Monaten.',
+        'Tausende Downloads, Hunderttausende organische Videoaufrufe und zahlende Nutzer in mehreren Ländern. Von der Idee bis in den App Store in rund zwei Monaten.',
       ],
       [
         'Feb. – Mai 2026',
