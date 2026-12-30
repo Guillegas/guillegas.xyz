@@ -5,6 +5,7 @@ import { flag } from './flags.js';
 import { setupTitle } from './title.js';
 import { ascii } from './object.js';
 import { makeBrush } from './brush.js';
+import { makeActor, drawDoll, dollCSS } from './daruma.js';
 import { word, pageHTML, detailHTML, findProject, projectName, startIndex, chosen, choose } from './pages.js';
 import daruma from './assets/daruma.webp';
 import darumaSmall from './assets/daruma-small.webp';
@@ -61,7 +62,7 @@ const RING = ['', 'projects', 'about', 'hobbies', 'contact', 'experience'],
   ORDER = ['projects', 'experience', 'about', 'contact', 'hobbies'],
   N = 6,
   ST = (Math.PI * 2) / N,
-  MINI = `<img src="${darumaSmall}" width=72 height=72 alt="" draggable=false>`,
+  MINI = `<span class=doll><img src="${darumaSmall}" width=72 height=72 alt="" draggable=false><canvas width=${72 * pixelRatio()} height=${72 * pixelRatio()} hidden></canvas></span>`,
   R = { rot: 0, to: 0, drag: false, moved: false, la: 0 },
   RG = $('#rg'),
   rx = RG.getContext('2d'),
@@ -136,11 +137,10 @@ function home() {
       wake();
     };
     a.onfocus = () => a.matches(':focus-visible') && turn(0);
-    $('img', a).onanimationend = () => a.classList.remove('tip');
     a.onclick = () => {
       if (R.moved) return;
-      if (slot()) turn(0);
-      else darumaTap(a);
+      turn(0);
+      darumaTap();
     };
     W_.push(w);
   }
@@ -149,9 +149,63 @@ function home() {
   $('#back').setAttribute('aria-label', BACK[lang]);
   wake();
 }
-// front daruma pressed: for now it tips over and stands up again. The future game starts here
-function darumaTap(a) {
-  a.classList.add('tip');
+/* either daruma touched, big or small: both react together (daruma.js). If another object is in the centre, it waits until the daruma is back */
+const DA = makeActor(still),
+  FX = $('#fx'),
+  fc = FX.getContext('2d');
+if (import.meta.env.DEV) window.daruma = DA; // daruma.play('sleep') in the console, only while developing
+let due = false;
+function darumaTap() {
+  if (I) return;
+  due = true;
+  wake();
+}
+const HA = { es: 'ja', en: 'ha', de: 'ha' };
+function react(dt) {
+  if (want() !== 0) {
+    due = false;
+    DA.stop();
+  } else if (due && st.b === 0 && st.t >= 1) {
+    due = false;
+    DA.tap(HA[lang]);
+  }
+  const was = DA.busy,
+    m = Math.hypot(st.px - st.x, st.y - st.py) || 1,
+    k = st.px < 0 || isPhone() ? 0 : Math.min(1, m / (st.s * 0.5)) / m,
+    o = DA.step(dt, { x: (st.px - st.x) * k, y: (st.y - st.py) * k }),
+    doll = $('#home .doll'),
+    [img, cv] = doll.children;
+  if (was || !cv.hidden) {
+    const on = DA.busy && img.complete;
+    if (on) drawDoll(cv, img, o);
+    cv.hidden = !on;
+    img.style.visibility = on ? 'hidden' : '';
+    doll.style.transform = on ? dollCSS(o, 72) : '';
+    doll.style.opacity = on ? o.go : '';
+  }
+  // the characters that fly off
+  const bits = DA.bits();
+  if (bits.length || FX.dirty) {
+    const d = pixelRatio(),
+      W = Math.round(st.s * 2.6);
+    if (FX.width !== W * d) {
+      FX.width = FX.height = W * d;
+      FX.style.width = FX.style.height = W + 'px';
+    }
+    FX.style.transform = `translate(${st.x - W / 2}px,${st.y - W / 2}px)`;
+    fc.setTransform(d, 0, 0, d, (W * d) / 2, (W * d) / 2);
+    fc.clearRect(-W, -W, W * 2, W * 2);
+    fc.fillStyle = '#151313';
+    fc.textAlign = 'center';
+    fc.textBaseline = 'middle';
+    for (const b of bits) {
+      fc.globalAlpha = b.a;
+      fc.font = `600 ${Math.max(13, b.size * st.s)}px "JetBrains Mono",monospace`;
+      fc.fillText(b.s, b.x * st.s, b.y * st.s);
+    }
+    FX.dirty = bits.length > 0;
+  }
+  return o;
 }
 /* intro, once per visitor: a caret, characters fly out and build a daruma with two blank eyes, it settles, a brush paints the first eye and the site opens.
    Any key, click, wheel or touch skips it. Not shown on direct links to a section or with reduced motion */
@@ -465,7 +519,9 @@ function ring(dt) {
     if (R.moved || e.target.closest('a,button')) return;
     const g = goal(),
       k = slot();
-    if (k && Math.hypot(e.clientX - g.x, e.clientY - g.y) < g.s * 0.65) location.hash = RING[k];
+    if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > g.s * 0.68) return;
+    if (k) location.hash = RING[k];
+    else darumaTap();
   });
   let acc = 0,
     lw = 0,
@@ -727,10 +783,25 @@ function frame(t) {
   title(dt);
   const T = st.t;
   st.fill = st.p > 0 ? 0 : (st.b === 0 ? T : st.a === 0 ? 1 - T : 0) * (I ? I.fill : 1);
-  if (st.y > -st.s * 1.3 || !cur) G.draw({ ...st, t: T * T * (3 - 2 * T) });
-  else if (!st.off) G.draw({ ...st, x: -9999 });
+  const o = react(dt),
+    act = DA.busy;
+  if (st.y > -st.s * 1.3 || !cur)
+    G.draw({
+      ...st,
+      t: T * T * (3 - 2 * T),
+      pose: o,
+      x: st.x + o.x * st.s,
+      y: st.y - o.hop * st.s * (isPhone() ? 1 : 0.42), // on a computer the name is just above: lower jumps
+      s: st.s * o.zoom,
+      tip: (st.tip || 0) + o.tip,
+      go: Math.min(st.go ?? 1, o.go),
+      fill: st.fill * o.fill,
+      // the characters near the pointer change; not while it makes faces, or they could not be read
+      px: act ? -999 : st.px,
+    });
+  else if (!st.off) G.draw({ ...st, pose: o, x: -9999 });
   st.off = st.y <= -st.s * 1.3;
-  if (!still || st.t < 1 || R.drag || R.rot !== R.to || real() !== !!st.real) requestAnimationFrame(frame);
+  if (!still || act || due || st.t < 1 || R.drag || R.rot !== R.to || real() !== !!st.real) requestAnimationFrame(frame);
   else going = false;
 }
 function wake() {
@@ -748,6 +819,7 @@ addEventListener(
     ty = (e.clientY / innerHeight) * 2 - 1;
     st.px = e.clientX;
     st.py = e.clientY;
+    $('#home').classList.toggle('hot', !cur && Math.hypot(st.px - st.x, st.py - st.y) < st.s * 0.68);
   },
   { passive: true },
 );

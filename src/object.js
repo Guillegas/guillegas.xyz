@@ -175,6 +175,11 @@ export async function ascii(cv, photo, real, doll) {
       gl.uniform1f(u.uTip, s.tip || 0);
       gl.uniform1f(u.uEye, s.eye ?? 1);
       gl.uniform1f(u.uP, s.p);
+      const f = s.pose;
+      gl.uniform4f(u.uBody, f.spin, f.pitch, f.sq, f.hot);
+      gl.uniform4f(u.uLid, f.lt, f.lb, f.rt, f.rb);
+      gl.uniform4f(u.uLook, f.lx, f.ly, f.pup, f.slant);
+      gl.uniform4f(u.uMouth, f.brow, f.fur, f.smile, f.open);
       gl.uniform1i(u.uA, s.a);
       gl.uniform1i(u.uB, s.b);
       gl.uniform1i(u.uI, 2);
